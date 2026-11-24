@@ -24,25 +24,50 @@ var ErrInvalidTitle = errors.New("title cannot be empty")
 // ErrAlreadyClosed is returned when an attempt is made to close an already closed incident.
 var ErrAlreadyClosed = errors.New("incident is already closed")
 
+// ErrInconsistentClosedAt is returned when the status and closed_at don't match
+var ErrInconsistentClosedAt = errors.New("closed_at does not match status")
+
+// Validate checks if the Incident is valid. Returns nil if it is.
+func (inc *Incident) Validate() error {
+	if inc.Title == "" {
+		return ErrInvalidTitle
+	}
+
+	if !inc.Severity.IsValid() {
+		return fmt.Errorf("%w: %q", ErrInvalidSeverity, inc.Severity)
+	}
+
+	if !inc.Status.IsValid() {
+		return fmt.Errorf("%w: %q", ErrInvalidStatus, inc.Status)
+	}
+
+	isClosed := inc.Status == StatusClosed
+	hasClosedAt := !inc.ClosedAt.IsZero()
+	if isClosed != hasClosedAt {
+		return fmt.Errorf("%w: %q with %v", ErrInconsistentClosedAt, inc.Status, inc.ClosedAt)
+	}
+
+	return nil
+}
+
 // New creates a new Incident instance with the provided title, description, and severity. It validates its input and returns an error for invalid incidents.
 func New(title, description string, s Severity) (*Incident, error) {
-	if title == "" {
-		return nil, fmt.Errorf("%w: %q", ErrInvalidTitle, title)
-	}
-	if !s.IsValid() {
-		return nil, fmt.Errorf("%w: %q", ErrInvalidSeverity, s)
-	}
-
 	timeNow := time.Now()
 
-	return &Incident{
+	inc := Incident{
 		Title:       title,
 		Description: description,
 		Severity:    s,
 		Status:      StatusOpen,
 		CreatedAt:   timeNow,
 		UpdatedAt:   timeNow,
-	}, nil
+	}
+
+	if err := inc.Validate(); err != nil {
+		return nil, err
+	}
+
+	return &inc, nil
 }
 
 // Close marks the incident as closed and records the time of closure. It returns an error if the incident is already closed.
