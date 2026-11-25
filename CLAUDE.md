@@ -18,8 +18,8 @@ Out of scope: databases, HTTP, concurrency.
 ```
 cmd/incident/        # entrypoint (main.go)
 internal/incident/   # domain types and validation
-internal/store/      # Store interface and JSON implementation
-internal/cli/        # cobra commands
+internal/store/      # JSON file implementation of the store
+internal/cli/        # cobra commands and the Store interface they consume
 ```
 
 ## Conventions
