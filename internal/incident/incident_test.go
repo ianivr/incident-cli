@@ -2,7 +2,9 @@ package incident
 
 import (
 	"encoding/json"
+	"errors"
 	"testing"
+	"time"
 )
 
 func TestIncidentJSONRoundTrip(t *testing.T) {
@@ -96,5 +98,44 @@ func assertJSONRoundTrip(t *testing.T, want *Incident) {
 	}
 	if !got.ClosedAt.Equal(want.ClosedAt) {
 		t.Errorf("ClosedAt = %v, want %v", got.ClosedAt, want.ClosedAt)
+	}
+}
+
+func TestValidate(t *testing.T) {
+	now := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
+
+	tests := []struct {
+		name    string
+		modify  func(inc *Incident)
+		wantErr error
+	}{
+		{name: "valid open incident", modify: func(*Incident) {}, wantErr: nil},
+		{name: "valid in progress incident", modify: func(inc *Incident) { inc.Status = StatusInProgress }, wantErr: nil},
+		{name: "valid closed incident", modify: func(inc *Incident) { inc.Status = StatusClosed; inc.ClosedAt = now }, wantErr: nil},
+		{name: "empty title", modify: func(inc *Incident) { inc.Title = "" }, wantErr: ErrInvalidTitle},
+		{name: "unknown severity", modify: func(inc *Incident) { inc.Severity = SeverityUnknown }, wantErr: ErrInvalidSeverity},
+		{name: "out of range severity", modify: func(inc *Incident) { inc.Severity = Severity(42) }, wantErr: ErrInvalidSeverity},
+		{name: "unknown status", modify: func(inc *Incident) { inc.Status = StatusUnknown }, wantErr: ErrInvalidStatus},
+		{name: "closed without closed_at", modify: func(inc *Incident) { inc.Status = StatusClosed }, wantErr: ErrInconsistentClosedAt},
+		{name: "open with closed_at", modify: func(inc *Incident) { inc.ClosedAt = now }, wantErr: ErrInconsistentClosedAt},
+		{name: "in progress with closed_at", modify: func(inc *Incident) { inc.Status = StatusInProgress; inc.ClosedAt = now }, wantErr: ErrInconsistentClosedAt},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			inc := Incident{
+				ID:        1,
+				Title:     "DB down",
+				Severity:  SeverityHigh,
+				Status:    StatusOpen,
+				CreatedAt: now,
+				UpdatedAt: now,
+			}
+			tt.modify(&inc)
+
+			if err := inc.Validate(); !errors.Is(err, tt.wantErr) {
+				t.Errorf("Validate() error = %v, want %v", err, tt.wantErr)
+			}
+		})
 	}
 }
