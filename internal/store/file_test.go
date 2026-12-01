@@ -17,6 +17,9 @@ func TestLoad(t *testing.T) {
 		wantNextID int
 		wantInc    int
 		wantErr    error
+		// wantAnyErr is for failures without a sentinel to match (syntax
+		// errors, ad-hoc validation messages): any non-nil error passes.
+		wantAnyErr bool
 	}{
 		{
 			name:    "invalid severity",
@@ -52,6 +55,44 @@ func TestLoad(t *testing.T) {
 			content: `{"next_id": 2, "incidents": [{"id": 1, "title": "x", "severity": "low", "status": "done"}]}`,
 			wantErr: incident.ErrInvalidStatus,
 		},
+		{
+			name:    "missing severity",
+			content: `{"next_id": 2, "incidents": [{"id": 1, "title": "x", "status": "open"}]}`,
+			wantErr: incident.ErrInvalidSeverity,
+		},
+		{
+			name:    "closed without closed_at",
+			content: `{"next_id": 2, "incidents": [{"id": 1, "title": "x", "severity": "low", "status": "closed"}]}`,
+			wantErr: incident.ErrInconsistentClosedAt,
+		},
+		{
+			name: "duplicate id",
+			content: `{"next_id": 3, "incidents": [
+				{"id": 1, "title": "a", "severity": "low", "status": "open"},
+				{"id": 1, "title": "b", "severity": "low", "status": "open"}
+			]}`,
+			wantErr: ErrDuplicateID,
+		},
+		{
+			name:       "zero id",
+			content:    `{"next_id": 2, "incidents": [{"id": 0, "title": "x", "severity": "low", "status": "open"}]}`,
+			wantAnyErr: true,
+		},
+		{
+			name:       "next_id equal to an id",
+			content:    `{"next_id": 1, "incidents": [{"id": 1, "title": "x", "severity": "low", "status": "open"}]}`,
+			wantAnyErr: true,
+		},
+		{
+			name:       "next_id zero with no incidents",
+			content:    `{"next_id": 0, "incidents": []}`,
+			wantAnyErr: true,
+		},
+		{
+			name:       "broken json",
+			content:    `{not json`,
+			wantAnyErr: true,
+		},
 	}
 
 	for _, tt := range tests {
@@ -67,6 +108,12 @@ func TestLoad(t *testing.T) {
 
 			got, err := load(path)
 
+			if tt.wantAnyErr {
+				if err == nil {
+					t.Fatalf("load() error = nil, want an error")
+				}
+				return
+			}
 			if !errors.Is(err, tt.wantErr) {
 				t.Fatalf("load() error = %v, want %v", err, tt.wantErr)
 			}
