@@ -49,11 +49,11 @@ func (s *JSONStore) Create(inc *incident.Incident) error {
 	return nil
 }
 
-// Get retrieves an incident by its ID from the store. If the incident does not exist, it returns ErrNotFound.
+// Get retrieves an incident by its ID from the store.
 func (s *JSONStore) Get(id int) (incident.Incident, error) {
 	f, err := load(s.path)
 	if err != nil {
-		return incident.Incident{}, fmt.Errorf("get incident: %d: %w", id, err)
+		return incident.Incident{}, fmt.Errorf("get incident %d: %w", id, err)
 	}
 
 	for _, inc := range f.Incidents {
@@ -62,5 +62,46 @@ func (s *JSONStore) Get(id int) (incident.Incident, error) {
 		}
 	}
 
-	return incident.Incident{}, fmt.Errorf("get incident: %d: %w", id, ErrNotFound)
+	return incident.Incident{}, fmt.Errorf("get incident %d: %w", id, ErrNotFound)
+}
+
+// Close marks an incident as closed in the store.
+func (s *JSONStore) Close(id int) error {
+	f, err := load(s.path)
+	if err != nil {
+		return fmt.Errorf("close incident %d: %w", id, err)
+	}
+
+	for i := range f.Incidents {
+		if f.Incidents[i].ID == id {
+			err := f.Incidents[i].Close()
+			if err != nil {
+				return fmt.Errorf("close incident %d: %w", id, err)
+			}
+			err = save(s.path, f)
+			if err != nil {
+				return fmt.Errorf("close incident %d: %w", id, err)
+			}
+			return nil
+		}
+	}
+
+	return fmt.Errorf("close incident %d: %w", id, ErrNotFound)
+}
+
+// List returns all incidents that match the provided filter criteria.
+func (s *JSONStore) List(filter incident.Filter) ([]incident.Incident, error) {
+	f, err := load(s.path)
+	if err != nil {
+		return nil, fmt.Errorf("list incidents: %w", err)
+	}
+
+	var filtered []incident.Incident
+	for _, inc := range f.Incidents {
+		if filter.Matches(inc) {
+			filtered = append(filtered, inc)
+		}
+	}
+
+	return filtered, nil
 }
