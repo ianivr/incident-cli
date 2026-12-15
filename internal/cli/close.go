@@ -31,9 +31,5 @@ func (a *app) runClose(cmd *cobra.Command, idArg string) error {
 	}
 
 	_, err = fmt.Fprintf(cmd.OutOrStdout(), "Closed incident with ID %d\n", id)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return err
 }

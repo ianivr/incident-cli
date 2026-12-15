@@ -15,7 +15,9 @@ type fileData struct {
 	Incidents []incident.Incident `json:"incidents"`
 }
 
-// load reads the file at path and unmarshals its contents into a fileData struct. If the file does not exist, it returns an empty fileData with NextID set to 1. It also validates the loaded data.
+// load reads the file at path and unmarshals its contents into a fileData struct.
+// If the file does not exist, it returns an empty fileData with NextID set to 1.
+// It also validates the loaded data.
 func load(path string) (fileData, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -46,7 +48,9 @@ func load(path string) (fileData, error) {
 // ErrDuplicateID is returned when an incident ID is duplicated in the file.
 var ErrDuplicateID = errors.New("duplicate incident ID")
 
-// validate checks the integrity of the fileData. It ensures that all incidents have valid IDs, that NextID is greater than all incident IDs, and that there are no duplicate IDs.
+// validate checks the integrity of the fileData.
+// It ensures that all incidents have valid IDs, that NextID is greater than all incident IDs,
+// and that there are no duplicate IDs.
 func (f fileData) validate() error {
 	if f.NextID <= 0 {
 		return fmt.Errorf("next_id %d must be a positive integer", f.NextID)
@@ -73,7 +77,9 @@ func (f fileData) validate() error {
 	return nil
 }
 
-// save writes the fileData to the specified path in JSON format. It ensures that the Incidents slice is not nil, marshals the data with indentation, and writes it to the file with appropriate permissions.
+// save writes the fileData to the specified path in JSON format.
+// It ensures that the Incidents slice is not nil, marshals the data with indentation,
+// and writes it to the file with appropriate permissions.
 func save(path string, f fileData) error {
 	if len(f.Incidents) == 0 {
 		f.Incidents = []incident.Incident{}

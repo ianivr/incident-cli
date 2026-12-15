@@ -50,17 +50,18 @@ func (inc *Incident) Validate() error {
 	return nil
 }
 
-// New creates a new Incident instance with the provided title, description, and severity. It validates its input and returns an error for invalid incidents.
+// New creates a new Incident instance with the provided title, description, and severity.
+// It validates its input and returns an error for invalid incidents.
 func New(title, description string, s Severity) (*Incident, error) {
-	timeNow := time.Now()
+	now := time.Now()
 
 	inc := Incident{
 		Title:       title,
 		Description: description,
 		Severity:    s,
 		Status:      StatusOpen,
-		CreatedAt:   timeNow,
-		UpdatedAt:   timeNow,
+		CreatedAt:   now,
+		UpdatedAt:   now,
 	}
 
 	if err := inc.Validate(); err != nil {
@@ -70,17 +71,18 @@ func New(title, description string, s Severity) (*Incident, error) {
 	return &inc, nil
 }
 
-// Close marks the incident as closed and records the time of closure. It returns an error if the incident is already closed.
+// Close marks the incident as closed and records the time of closure.
+// It returns an error if the incident is already closed.
 func (inc *Incident) Close() error {
 	if inc.Status == StatusClosed {
 		return ErrAlreadyClosed
 	}
 
-	timeNow := time.Now()
+	now := time.Now()
 
 	inc.Status = StatusClosed
-	inc.ClosedAt = timeNow
-	inc.UpdatedAt = timeNow
+	inc.ClosedAt = now
+	inc.UpdatedAt = now
 
 	return nil
 }

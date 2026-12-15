@@ -74,9 +74,5 @@ func (a *app) runList(cmd *cobra.Command, status, severity string) error {
 	}
 
 	err = tw.Flush()
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return err
 }

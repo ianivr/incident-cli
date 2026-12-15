@@ -8,10 +8,10 @@ type Filter struct {
 
 // Matches checks if the given incident matches the filter criteria.
 func (f Filter) Matches(inc Incident) bool {
-	if f.Status != 0 && inc.Status != f.Status {
+	if f.Status != StatusUnknown && inc.Status != f.Status {
 		return false
 	}
-	if f.Severity != 0 && inc.Severity != f.Severity {
+	if f.Severity != SeverityUnknown && inc.Severity != f.Severity {
 		return false
 	}
 	return true

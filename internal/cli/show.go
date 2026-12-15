@@ -48,9 +48,5 @@ func (a *app) runShow(cmd *cobra.Command, idArg string) error {
 		fmt.Fprintf(&b, "Closed At: %s\n", inc.ClosedAt.Format(timeLayout))
 	}
 	_, err = io.WriteString(cmd.OutOrStdout(), b.String())
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return err
 }

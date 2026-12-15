@@ -44,9 +44,5 @@ func (a *app) runCreate(cmd *cobra.Command, title, description, severity string)
 	}
 
 	_, err = fmt.Fprintf(cmd.OutOrStdout(), "Created incident %q with ID %d\n", inc.Title, inc.ID)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return err
 }

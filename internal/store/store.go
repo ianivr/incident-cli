@@ -21,14 +21,14 @@ func NewJSONStore(path string) *JSONStore {
 // ErrNotFound is returned when an incident with the specified ID does not exist in the store.
 var ErrNotFound = errors.New("incident not found")
 
-// Create adds a new incident to the store. It validates the incident, assigns it a unique ID, and saves it to the JSON file.
+// Create adds a new incident to the store.
+// It validates the incident, assigns it a unique ID, and saves it to the JSON file.
 func (s *JSONStore) Create(inc *incident.Incident) error {
-	f, err := load(s.path)
-	if err != nil {
+	if err := inc.Validate(); err != nil {
 		return fmt.Errorf("create incident: %w", err)
 	}
 
-	err = inc.Validate()
+	f, err := load(s.path)
 	if err != nil {
 		return fmt.Errorf("create incident: %w", err)
 	}
@@ -39,8 +39,7 @@ func (s *JSONStore) Create(inc *incident.Incident) error {
 	f.Incidents = append(f.Incidents, c)
 	f.NextID++
 
-	err = save(s.path, f)
-	if err != nil {
+	if err = save(s.path, f); err != nil {
 		return fmt.Errorf("create incident: %w", err)
 	}
 
@@ -74,8 +73,7 @@ func (s *JSONStore) Close(id int) error {
 
 	for i := range f.Incidents {
 		if f.Incidents[i].ID == id {
-			err := f.Incidents[i].Close()
-			if err != nil {
+			if err = f.Incidents[i].Close(); err != nil {
 				return fmt.Errorf("close incident %d: %w", id, err)
 			}
 			err = save(s.path, f)

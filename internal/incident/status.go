@@ -33,7 +33,8 @@ func (s Status) String() string {
 // ErrInvalidStatus is returned when an invalid status string is provided.
 var ErrInvalidStatus = errors.New("invalid status")
 
-// ParseStatus parses a string into a Status value. It returns an error if the string does not correspond to a valid status stage.
+// ParseStatus parses a string into a Status value.
+// It returns an error if the string does not correspond to a valid status stage.
 func ParseStatus(s string) (Status, error) {
 	switch s {
 	case "open":
@@ -52,7 +53,8 @@ func (s Status) IsValid() bool {
 	return s >= StatusOpen && s <= StatusClosed
 }
 
-// MarshalText implements the encoding.TextMarshaler interface for Status. It returns the lowercase name of the status as a byte slice.
+// MarshalText implements the encoding.TextMarshaler interface for Status.
+// It returns the lowercase name of the status as a byte slice.
 func (s Status) MarshalText() ([]byte, error) {
 	if !s.IsValid() {
 		return nil, fmt.Errorf("%w: %q", ErrInvalidStatus, s)
@@ -60,7 +62,8 @@ func (s Status) MarshalText() ([]byte, error) {
 	return []byte(s.String()), nil
 }
 
-// UnmarshalText implements the encoding.TextUnmarshaler interface for Status. It parses a byte slice into a Status value.
+// UnmarshalText implements the encoding.TextUnmarshaler interface for Status.
+// It parses a byte slice into a Status value.
 func (s *Status) UnmarshalText(b []byte) error {
 	parsedStatus, err := ParseStatus(string(b))
 	if err != nil {
