@@ -3,8 +3,19 @@ package main
 
 import (
 	"fmt"
+	"os"
+
+	"github.com/ianivr/incident-cli/internal/cli"
+	"github.com/ianivr/incident-cli/internal/store"
 )
 
 func main() {
-	fmt.Println("Hello, World!")
+	root := cli.NewRootCmd(func(path string) cli.Store {
+		return store.NewJSONStore(path)
+	})
+
+	if err := root.Execute(); err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		os.Exit(1)
+	}
 }
